@@ -1,0 +1,33 @@
+MEU CONSUMO — PWA para iPhone e Android
+
+CONTEÚDO
+- index.html: aplicação.
+- manifest.webmanifest: identificação e instalação como aplicativo.
+- sw.js: cache da aplicação para funcionamento offline.
+- icons/: ícones para Android e iOS.
+
+INSTALAÇÃO NO IPHONE
+1. Publique todos os arquivos desta pasta em uma origem HTTPS (a pasta precisa manter a estrutura).
+2. No iPhone, abra o endereço pelo Safari.
+3. Toque em Compartilhar > Adicionar à Tela de Início.
+4. Se aparecer, mantenha habilitada a opção "Abrir como Aplicativo Web".
+5. Adicione e abra pelo novo ícone Meu Consumo.
+6. Com internet, aguarde o primeiro carregamento completo. Depois disso, o service worker manterá a aplicação disponível offline.
+
+IMPORTANTE SOBRE A HOSPEDAGEM
+Uma PWA precisa ser entregue por HTTPS (ou localhost para desenvolvimento) para registrar o service worker. Não basta abrir index.html como arquivo local no iPhone. A hospedagem pode ser apenas estática e gratuita; não há servidor de aplicação, banco remoto ou sincronização contínua. Depois do primeiro carregamento, o uso diário pode ocorrer offline. A hospedagem também é necessária para distribuir atualizações futuras.
+
+DADOS E BACKUP
+- Os registros permanecem no armazenamento local do navegador (LocalStorage), neste dispositivo e nesta instalação/origem.
+- O OneDrive pode ser usado para guardar os arquivos JSON exportados.
+- Para recuperar: abra Meu Consumo > Dados e backup > Restaurar backup JSON e selecione o arquivo salvo no OneDrive.
+- Restaurar substitui o histórico atual; "Mesclar backup" adiciona registros sem duplicar IDs.
+- Exporte backups periodicamente. Remover os dados do site ou apagar o aplicativo pode apagar os dados locais.
+- O backup JSON é a cópia de segurança portátil entre dispositivos; o histórico não sincroniza automaticamente.
+
+RELATÓRIOS
+- Painel mensal, calendário, visão analítica e sintética permanecem disponíveis.
+- CSV pode ser aberto no Excel.
+
+PRIVACIDADE
+A aplicação não envia os registros a nenhum servidor. O único tráfego necessário é o carregamento inicial/atualizações dos arquivos estáticos da PWA. Os dados de consumo permanecem no dispositivo.

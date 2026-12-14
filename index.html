@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Consumo">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Meu Consumo</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--blue:#1d4ed8;--navy:#172554;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:22px max(18px,calc((100vw - 980px)/2));}
+header h1{font-size:23px;margin:0 0 4px}header p{margin:0;color:#cbd5e1;font-size:13px}
+main{max-width:980px;margin:18px auto;padding:0 14px 40px}
+nav{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 15px;border-radius:10px;font-weight:650;cursor:pointer}
+.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px #0f172a08}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+label{font-weight:650;font-size:13px;color:#334155}
+input,select{width:100%;min-height:44px;padding:10px 11px;border:1px solid #cbd5e1;border-radius:9px;background:white;color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid #93c5fd;border-color:var(--blue)}
+input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--blue)}
+.check{display:flex;align-items:center;gap:8px;font-weight:550;margin-top:7px}
+.hidden{display:none!important}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+button,.button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font:650 14px system-ui;cursor:pointer}
+button.secondary{background:#e2e8f0;color:#1e293b}
+button.danger{background:#fee2e2;color:#991b1b}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hint{font-size:12px;color:var(--muted);margin:5px 0 0}
+.notice{padding:11px 13px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;color:#1e40af;font-size:13px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:12px}
+.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:20px;display:block;margin-top:4px;overflow-wrap:anywhere}
+.table-wrap{overflow:auto;width:100%}table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f8fafc;color:#475569;font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.pill{display:inline-block;padding:3px 8px;background:#eff6ff;color:#1d4ed8;border-radius:20px;font-size:11px;font-weight:700}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:12px}
+@media(max-width:650px){main{margin:12px auto}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px}header{padding:18px}header h1{font-size:21px}.tab{flex:1;padding:10px 8px}}
+
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-head{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:5px 0}
+.cal-day{min-height:62px;border:1px solid var(--line);border-radius:9px;background:#f8fafc;padding:6px 4px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:3px}
+.cal-day:disabled{background:transparent;border-color:transparent;cursor:default}
+.cal-day.has-data{background:#dbeafe;border-color:#93c5fd}
+.cal-day.selected{outline:2px solid var(--blue);outline-offset:1px}
+.cal-day .daynum{font-size:12px;font-weight:750}
+.cal-day .dayval{font-size:10px;color:#1e40af;line-height:1.15}
+.bar-list{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:grid;grid-template-columns:85px 1fr 75px;align-items:center;gap:9px;font-size:12px}
+.bar-track{height:13px;border-radius:20px;background:#e2e8f0;overflow:hidden}
+.bar-fill{height:100%;background:#2563eb;border-radius:20px;min-width:0}
+.type-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2563eb;margin-right:6px}
+@media(max-width:520px){.cal-day{min-height:53px;padding:4px 2px}.cal-day .dayval{font-size:9px}.bar-row{grid-template-columns:68px 1fr 62px;gap:6px}}
+
+@media print{body{background:white}header,nav,.no-print,footer{display:none!important}main{max-width:none;margin:0;padding:0}.card{box-shadow:none;break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0;font-size:10px}th,td{white-space:normal;padding:5px}}
+</style>
+</head>
+<body>
+<header><h1>Meu Consumo</h1><p>Registro pessoal de consumo de bebidas · dados salvos neste dispositivo</p></header>
+<main>
+<nav class="no-print">
+<button class="tab active" data-tab="registro">Novo registro</button>
+<button class="tab" data-tab="painel">Painel mensal</button>
+<button class="tab" data-tab="relatorio">Relatórios</button>
+<button class="tab" data-tab="dados">Dados e backup</button>
+</nav>
+
+<section id="registro">
+<div class="notice">Registre o consumo ao encerrar a ocasião. A data e a hora são preenchidas automaticamente no momento em que você salva.</div>
+<div class="card">
+<h2>Registrar consumo</h2>
+<form id="drinkForm">
+<div class="grid">
+<div class="field"><label for="tipo">Tipo de bebida</label>
+<select id="tipo" required><option value="">Selecione...</option><option>Cerveja</option><option>Vinho</option><option>Whisky</option><option>Outros</option></select></div>
+<div class="field"><label for="quantidade">Quantidade consumida</label><input id="quantidade" type="number" min="0.1" max="999" step="0.1" value="1" required><span class="hint">Número de copos, taças, latas etc.</span></div>
+</div>
+
+<div id="beerFields" class="hidden">
+<div class="grid" style="margin-top:14px">
+<div class="field"><label for="beerSize">Apresentação</label><select id="beerSize"><option value="200">Copo Americano (200 ml)</option><option value="330">Long Neck (330 ml)</option><option value="350">Lata (350 ml)</option><option value="300">Caneca (300 ml)</option><option value="500">Caneca (500 ml)</option></select></div>
+<div class="field"><label for="beerAbv">Graduação alcoólica (%)</label><input id="beerAbv" type="number" min="0" max="100" step="0.1" value="5" disabled><label class="check"><input id="beerAbvManual" type="checkbox"> Alterar graduação manualmente</label></div>
+</div></div>
+
+<div id="wineFields" class="hidden">
+<div class="grid" style="margin-top:14px">
+<div class="field"><label for="wineSize">Volume por taça (ml)</label><input id="wineSize" type="number" min="1" max="450" value="200" disabled><label class="check"><input id="wineSizeManual" type="checkbox"> Informar outro volume</label></div>
+<div class="field"><label for="wineAbv">Graduação alcoólica (%)</label><input id="wineAbv" type="number" min="0" max="100" step="0.1" value="14" disabled><label class="check"><input id="wineAbvManual" type="checkbox"> Alterar graduação manualmente</label></div>
+</div></div>
+
+<div id="whiskyFields" class="hidden">
+<div class="grid" style="margin-top:14px">
+<div class="field"><label for="whiskySize">Volume por copo (ml)</label><input id="whiskySize" type="number" min="1" max="200" value="50" disabled><label class="check"><input id="whiskySizeManual" type="checkbox"> Informar outro volume</label></div>
+<div class="field"><label for="whiskyAbv">Graduação alcoólica (%)</label><input id="whiskyAbv" type="number" min="0" max="100" step="0.1" value="40" disabled><label class="check"><input id="whiskyAbvManual" type="checkbox"> Alterar graduação manualmente</label></div>
+</div></div>
+
+<div id="otherFields" class="hidden">
+<div class="grid" style="margin-top:14px">
+<div class="field"><label for="otherName">Qual bebida?</label><input id="otherName" list="otherOptions" placeholder="Ex.: Gin, drink, licor..."><datalist id="otherOptions"><option value="Drink"><option value="Licor"><option value="Gin"><option value="Vodka"><option value="Cachaça"><option value="Rum"><option value="Espumante"><option value="Saquê"><option value="Sidra"></datalist></div>
+<div class="field"><label for="otherSize">Volume por unidade (ml)</label><input id="otherSize" type="number" min="1" max="2000" step="1" placeholder="Ex.: 150"></div>
+<div class="field"><label for="otherAbv">Graduação alcoólica (%)</label><input id="otherAbv" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 12"></div>
+<div class="field"><label for="otherPresentation">Apresentação (opcional)</label><input id="otherPresentation" placeholder="Ex.: taça, copo, dose, lata"></div>
+</div></div>
+
+<div class="actions"><button type="submit">Salvar registro</button><button type="reset" class="secondary">Limpar formulário</button></div>
+</form>
+</div>
+<div class="card"><h3>Últimos registros</h3><div id="recentRecords"></div></div>
+</section>
+
+
+<section id="painel" class="hidden">
+<div class="card no-print">
+ <div class="row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+  <h2 style="margin:0">Painel mensal</h2>
+  <div class="actions" style="margin:0">
+   <button id="mesAnterior" class="secondary" type="button" aria-label="Mês anterior">‹</button>
+   <input id="mesPainel" type="month" style="width:auto;min-width:155px">
+   <button id="mesSeguinte" class="secondary" type="button" aria-label="Próximo mês">›</button>
+  </div>
+ </div>
+</div>
+<div id="dashboardOutput"></div>
+<div class="card">
+ <h2>Calendário de consumo</h2>
+ <p class="hint">Cada dia mostra o volume de álcool puro registrado. Selecione um dia para consultar os lançamentos.</p>
+ <div id="calendarOutput"></div>
+ <div id="dayDetails" style="margin-top:14px"></div>
+</div>
+</section>
+
+<section id="relatorio" class="hidden">
+<div class="card no-print">
+<h2>Filtros do relatório</h2>
+<div class="grid">
+<div class="field"><label for="dataInicio">Data inicial</label><input type="date" id="dataInicio"></div>
+<div class="field"><label for="dataFim">Data final</label><input type="date" id="dataFim"></div>
+<div class="field"><label for="filtroTipo">Tipo de bebida</label><select id="filtroTipo"><option value="">Todos os tipos</option><option>Cerveja</option><option>Vinho</option><option>Whisky</option><option>Outros</option></select></div>
+<div class="field"><label for="visao">Formato</label><select id="visao"><option value="analitico">Analítico (registros)</option><option value="sintetico">Sintético (totais por tipo)</option></select></div>
+</div>
+<div class="actions"><button id="filtrar">Aplicar filtros</button><button id="limparFiltros" class="secondary">Limpar filtros</button><button id="imprimir" class="secondary">Imprimir / salvar PDF</button><button id="exportarRelatorio" class="secondary">Exportar CSV</button></div>
+</div>
+<div id="reportOutput"></div>
+</section>
+
+<section id="dados" class="hidden">
+<div class="card">
+<h2>Instalar no iPhone</h2>
+<p>Depois de publicar esta pasta em um endereço HTTPS e abrir o endereço no <strong>Safari</strong>:</p>
+<ol>
+<li>Toque no botão <strong>Compartilhar</strong> do Safari.</li>
+<li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
+<li>Ative <strong>Abrir como Aplicativo Web</strong>, se essa opção aparecer, e toque em Adicionar.</li>
+<li>Abra o ícone <strong>Meu Consumo</strong> na tela inicial. Faça o primeiro carregamento com internet para preparar o funcionamento offline.</li>
+</ol>
+<p class="hint">No iPhone, a instalação pela tela inicial deve ser feita pelo Safari. Abrir o arquivo HTML diretamente pelo app Arquivos não instala uma PWA.</p>
+</div>
+<div class="card">
+<h2>Dados e cópia de segurança</h2>
+<p>Os registros ficam armazenados no LocalStorage do navegador deste dispositivo. Eles não são enviados para nenhum servidor.</p>
+<div class="actions">
+<button id="backupCsv">Exportar histórico (CSV)</button>
+<button id="backupJson" class="secondary">Exportar backup completo (JSON)</button>
+<button id="mergeBackup" class="secondary" type="button">Mesclar backup JSON</button>
+<button id="restoreBackup" class="secondary" type="button">Restaurar backup JSON</button>
+<input id="importFile" type="file" accept=".json,application/json" class="hidden">
+</div>
+<p class="hint">Para recuperar seus dados em outro celular ou após limpar o navegador, escolha “Restaurar backup JSON” e selecione o arquivo salvo. Restaurar substitui os registros atuais; “Mesclar” adiciona registros do backup sem duplicar IDs. Faça um backup atual antes de substituir.</p>
+<div class="actions"><button id="apagarTudo" class="danger">Apagar todos os registros</button></div>
+</div>
+<div class="card"><h3>Situação do armazenamento</h3><p id="storageInfo"></p></div>
+</section>
+<footer>Meu Consumo · aplicação local · valores de graduação são estimativas e podem variar conforme o produto.</footer>
+</main>
+<script>
+const KEY='meuConsumoRegistros_v1';
+const $=id=>document.getElementById(id);
+let records=loadRecords();
+function loadRecords(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function saveRecords(){localStorage.setItem(KEY,JSON.stringify(records));renderRecent();updateStorage();if(typeof renderDashboard==='function')renderDashboard()}
+function num(id){return Number($(id).value)}
+function validNumber(id,min,max){const v=num(id);return Number.isFinite(v)&&v>=min&&v<=max}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(n,d=1){return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function dateFmt(iso){return new Date(iso).toLocaleString('pt-BR')}
+function toggleFields(){
+ const t=$('tipo').value;
+ ['beerFields','wineFields','whiskyFields','otherFields'].forEach((id,i)=>$(id).classList.toggle('hidden',i!==['Cerveja','Vinho','Whisky','Outros'].indexOf(t)));
+}
+$('tipo').addEventListener('change',toggleFields);
+[['beerAbvManual','beerAbv'],['wineSizeManual','wineSize'],['wineAbvManual','wineAbv'],['whiskySizeManual','whiskySize'],['whiskyAbvManual','whiskyAbv']].forEach(([c,f])=>{
+ $(c).addEventListener('change',()=>{$(f).disabled=!$(c).checked});
+});
+$('drinkForm').addEventListener('reset',()=>setTimeout(()=>{toggleFields();[['beerAbvManual','beerAbv'],['wineSizeManual','wineSize'],['wineAbvManual','wineAbv'],['whiskySizeManual','whiskySize'],['whiskyAbvManual','whiskyAbv']].forEach(([c,f])=>$(f).disabled=true)},0));
+$('drinkForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const tipo=$('tipo').value, qtd=num('quantidade');let nome=tipo,volume=0,abv=0,apresentacao='';
+ if(!tipo||!validNumber('quantidade',0.1,999)){alert('Informe o tipo de bebida e uma quantidade válida.');return}
+ if(tipo==='Cerveja'){volume=num('beerSize');abv=num('beerAbv');apresentacao=$('beerSize').selectedOptions[0].text}
+ if(tipo==='Vinho'){volume=num('wineSize');abv=num('wineAbv');apresentacao='Taça / '+volume+' ml'}
+ if(tipo==='Whisky'){volume=num('whiskySize');abv=num('whiskyAbv');apresentacao='Copo / '+volume+' ml'}
+ if(tipo==='Outros'){nome=$('otherName').value.trim();volume=num('otherSize');abv=num('otherAbv');apresentacao=$('otherPresentation').value.trim()||'Unidade de '+volume+' ml';if(!nome||!validNumber('otherSize',1,2000)||!validNumber('otherAbv',0.1,100)){alert('Em Outros, informe a bebida, o volume em ml e a graduação alcoólica entre 0,1% e 100%.');return}}
+ if(!Number.isFinite(volume)||volume<=0||!Number.isFinite(abv)||abv<=0||abv>100){alert('Confira o volume e a graduação alcoólica.');return}
+ const bebidaMl=volume*qtd, alcoolMl=bebidaMl*abv/100;
+ records.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),data:new Date().toISOString(),tipo,nome,apresentacao,volume,qtd,abv,bebidaMl,alcoolMl,alcoolGramas:alcoolMl*0.789});
+ try{saveRecords();$('drinkForm').reset();alert('Registro salvo.')}catch(err){alert('Não foi possível salvar. Verifique o espaço disponível no navegador.')}
+});
+function renderRecent(){
+ const el=$('recentRecords');if(!records.length){el.innerHTML='<div class="empty">Nenhum registro realizado.</div>';return}
+ el.innerHTML='<div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Bebida</th><th>Apresentação</th><th>Qtd.</th><th>Volume total</th><th>Álcool puro</th></tr></thead><tbody>'+records.slice(0,5).map(r=>`<tr><td>${dateFmt(r.data)}</td><td>${esc(r.nome)}</td><td>${esc(r.apresentacao)}</td><td>${fmt(r.qtd)}</td><td>${fmt(r.bebidaMl)} ml</td><td>${fmt(r.alcoolMl)} ml</td></tr>`).join('')+'</tbody></table></div>'
+}
+function filtered(){
+ const ini=$('dataInicio').value, fim=$('dataFim').value, tipo=$('filtroTipo').value;
+ return records.filter(r=>{const d=new Date(r.data);const day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return(!ini||day>=ini)&&(!fim||day<=fim)&&(!tipo||r.tipo===tipo)}).sort((a,b)=>new Date(a.data)-new Date(b.data))
+}
+function report(){
+ const arr=filtered(), view=$('visao').value, out=$('reportOutput');
+ const bebida=arr.reduce((s,r)=>s+r.bebidaMl,0), alcool=arr.reduce((s,r)=>s+r.alcoolMl,0), gramas=arr.reduce((s,r)=>s+r.alcoolGramas,0);
+ let html=`<div class="card"><h2>Resumo do período</h2><div class="stats"><div class="stat"><span>Registros</span><strong>${arr.length}</strong></div><div class="stat"><span>Bebida consumida</span><strong>${fmt(bebida/1000,2)} L</strong></div><div class="stat"><span>Álcool puro</span><strong>${fmt(alcool,1)} ml</strong></div><div class="stat"><span>Álcool puro (massa)</span><strong>${fmt(gramas,1)} g</strong></div></div>`;
+ if(view==='sintetico'){
+  const tipos=['Cerveja','Vinho','Whisky','Outros'];
+  html+='<h3>Totais por tipo de bebida</h3><div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Registros</th><th>Volume de bebida (L)</th><th>Álcool puro (ml)</th><th>Álcool puro (g)</th></tr></thead><tbody>';
+  tipos.forEach(t=>{const a=arr.filter(r=>r.tipo===t);if(!a.length)return;const b=a.reduce((s,r)=>s+r.bebidaMl,0),al=a.reduce((s,r)=>s+r.alcoolMl,0);html+=`<tr><td>${t}</td><td>${a.length}</td><td>${fmt(b/1000,2)}</td><td>${fmt(al)}</td><td>${fmt(al*.789)}</td></tr>`});
+  html+=`<tr><th>Total</th><th>${arr.length}</th><th>${fmt(bebida/1000,2)}</th><th>${fmt(alcool)}</th><th>${fmt(gramas)}</th></tr></tbody></table></div>`;
+ }else{
+  html+='<h3>Registros do período</h3><div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Tipo</th><th>Bebida</th><th>Apresentação</th><th>Volume un. (ml)</th><th>Qtd.</th><th>Grad. (%)</th><th>Bebida total (ml)</th><th>Álcool puro (ml)</th></tr></thead><tbody>';
+  if(!arr.length)html+='<tr><td colspan="9" class="empty">Nenhum registro encontrado para os filtros informados.</td></tr>';
+  arr.forEach(r=>html+=`<tr><td>${dateFmt(r.data)}</td><td>${r.tipo}</td><td>${esc(r.nome)}</td><td>${esc(r.apresentacao)}</td><td>${fmt(r.volume)}</td><td>${fmt(r.qtd)}</td><td>${fmt(r.abv)}</td><td>${fmt(r.bebidaMl)}</td><td>${fmt(r.alcoolMl)}</td></tr>`);
+  html+='</tbody></table></div>';
+ }
+ out.innerHTML=html+'</div>';
+}
+$('filtrar').onclick=report;
+$('visao').onchange=report;
+$('limparFiltros').onclick=()=>{$('dataInicio').value='';$('dataFim').value='';$('filtroTipo').value='';$('visao').value='analitico';report()};
+$('imprimir').onclick=()=>{report();window.print()};
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function csvText(arr){
+ const header=['Data e hora','Tipo','Bebida','Apresentação','Volume unitário (ml)','Quantidade','Graduação (%)','Volume total bebida (ml)','Álcool puro (ml)','Álcool puro (g)'];
+ const rows=arr.map(r=>[dateFmt(r.data),r.tipo,r.nome,r.apresentacao,r.volume,r.qtd,r.abv,r.bebidaMl,r.alcoolMl,r.alcoolGramas]);
+ return '\ufeff'+[header,...rows].map(row=>row.map(csvCell).join(';')).join('\r\n');
+}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('backupCsv').onclick=()=>download('historico_consumo.csv',csvText(records),'text/csv;charset=utf-8');
+$('exportarRelatorio').onclick=()=>download('relatorio_consumo.csv',csvText(filtered()),'text/csv;charset=utf-8');
+$('backupJson').onclick=()=>download('backup_meu_consumo.json',JSON.stringify({versao:1,exportadoEm:new Date().toISOString(),registros:records},null,2),'application/json');
+let importMode='merge';
+$('mergeBackup').onclick=()=>{importMode='merge';$('importFile').click()};
+$('restoreBackup').onclick=()=>{importMode='restore';$('importFile').click()};
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const obj=JSON.parse(await f.text()),arr=Array.isArray(obj)?obj:obj.registros;
+  const valid=Array.isArray(arr)&&arr.every(r=>r&&r.data&&r.tipo&&Number.isFinite(Number(r.bebidaMl))&&Number.isFinite(Number(r.alcoolMl)));
+  if(!valid)throw Error('Formato incompatível');
+  if(importMode==='restore'){
+   if(!confirm('RESTAURAR BACKUP: os '+records.length+' registros atuais serão substituídos pelos '+arr.length+' registros do arquivo. Deseja continuar?'))return;
+   records=arr.map(r=>({...r,id:r.id||String(Date.now())+Math.random()}));
+  }else{
+   if(!confirm('Mesclar '+arr.length+' registros do backup com os registros atuais? Itens com o mesmo ID não serão duplicados.'))return;
+   const ids=new Set(records.map(r=>r.id));arr.forEach(r=>{if(!ids.has(r.id)){records.push({...r,id:r.id||String(Date.now())+Math.random()});ids.add(r.id)}});
+  }
+  saveRecords();report();renderDashboard();alert(importMode==='restore'?'Backup restaurado com sucesso.':'Backup mesclado com sucesso.');
+ }catch(err){alert('Não foi possível importar. Verifique se o arquivo JSON foi gerado por esta aplicação.');}
+ finally{e.target.value=''}
+};
+$('apagarTudo').onclick=()=>{if(confirm('Confirma apagar permanentemente todos os registros deste navegador? Faça um backup antes, se necessário.')){records=[];saveRecords();report();alert('Histórico apagado.')}};
+function updateStorage(){$('storageInfo').textContent=records.length+' registro(s) armazenado(s) neste navegador.'}
+
+function localDayKey(iso){const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function currentMonthKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+let selectedCalendarDay='';
+function monthRecords(key){return records.filter(r=>localDayKey(r.data).slice(0,7)===key)}
+function renderDashboard(){
+ const key=$('mesPainel').value||currentMonthKey(), arr=monthRecords(key);
+ const beverage=arr.reduce((s,r)=>s+Number(r.bebidaMl||0),0), alcohol=arr.reduce((s,r)=>s+Number(r.alcoolMl||0),0);
+ const days=new Set(arr.map(r=>localDayKey(r.data))).size;
+ const totals={};['Cerveja','Vinho','Whisky','Outros'].forEach(t=>totals[t]=arr.filter(r=>r.tipo===t).reduce((s,r)=>s+Number(r.bebidaMl||0),0));
+ const max=Math.max(1,...Object.values(totals));
+ let html=`<div class="card"><div class="stats">
+ <div class="stat"><span>Bebida consumida</span><strong>${fmt(beverage/1000,2)} L</strong></div>
+ <div class="stat"><span>Álcool puro</span><strong>${fmt(alcohol,1)} ml</strong></div>
+ <div class="stat"><span>Dias com registro</span><strong>${days}</strong></div>
+ <div class="stat"><span>Lançamentos</span><strong>${arr.length}</strong></div>
+ </div><h3>Volume de bebida por tipo</h3><div class="bar-list">`;
+ Object.entries(totals).forEach(([t,v])=>{html+=`<div class="bar-row"><span>${t}</span><div class="bar-track"><div class="bar-fill" style="width:${v/max*100}%"></div></div><strong>${fmt(v/1000,2)} L</strong></div>`});
+ html+='</div></div>';
+ const daily={};arr.forEach(r=>{const d=localDayKey(r.data);daily[d]=(daily[d]||0)+Number(r.alcoolMl||0)});
+ const dailyEntries=Object.entries(daily).sort((a,b)=>a[0].localeCompare(b[0]));
+ const maxDaily=Math.max(1,...dailyEntries.map(x=>x[1]));
+ html+='<div class="card"><h3>Álcool puro por dia</h3>';
+ if(!dailyEntries.length)html+='<div class="empty">Não há registros neste mês.</div>';
+ else{html+='<div class="bar-list">';dailyEntries.forEach(([d,v])=>{const day=Number(d.slice(-2));html+=`<div class="bar-row"><span>${String(day).padStart(2,'0')}/${d.slice(5,7)}</span><div class="bar-track"><div class="bar-fill" style="width:${v/maxDaily*100}%"></div></div><strong>${fmt(v,0)} ml</strong></div>`});html+='</div>'}
+ html+='</div>';$('dashboardOutput').innerHTML=html;
+ renderCalendar(key,daily);
+}
+function renderCalendar(key,daily){
+ const [year,month]=key.split('-').map(Number), first=new Date(year,month-1,1), daysInMonth=new Date(year,month,0).getDate(), offset=first.getDay();
+ let html='<div class="calendar">'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<div class="cal-head">${d}</div>`).join('');
+ for(let i=0;i<offset;i++)html+='<button class="cal-day" disabled></button>';
+ for(let day=1;day<=daysInMonth;day++){
+  const k=key+'-'+String(day).padStart(2,'0'),v=daily[k]||0,has=!!v,sel=selectedCalendarDay===k;
+  html+=`<button type="button" class="cal-day ${has?'has-data':''} ${sel?'selected':''}" data-day="${k}"><span class="daynum">${day}</span>${has?`<span class="dayval">${fmt(v,0)} ml</span>`:''}</button>`;
+ }
+ html+='</div>';$('calendarOutput').innerHTML=html;
+ $('calendarOutput').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedCalendarDay=b.dataset.day;renderDashboard();renderDayDetails(selectedCalendarDay)});
+ if(selectedCalendarDay&&selectedCalendarDay.slice(0,7)===key)renderDayDetails(selectedCalendarDay);else $('dayDetails').innerHTML='';
+}
+function renderDayDetails(day){
+ const arr=records.filter(r=>localDayKey(r.data)===day).sort((a,b)=>new Date(a.data)-new Date(b.data));
+ if(!arr.length){$('dayDetails').innerHTML=`<p class="hint">${day.split('-').reverse().join('/')} — nenhum consumo registrado.</p>`;return}
+ let html=`<h3>Registros de ${day.split('-').reverse().join('/')}</h3><div class="table-wrap"><table><thead><tr><th>Hora</th><th>Bebida</th><th>Apresentação</th><th>Quantidade</th><th>Volume total</th><th>Álcool puro</th></tr></thead><tbody>`;
+ arr.forEach(r=>html+=`<tr><td>${new Date(r.data).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.nome)}</td><td>${esc(r.apresentacao)}</td><td>${fmt(r.qtd)}</td><td>${fmt(r.bebidaMl)} ml</td><td>${fmt(r.alcoolMl)} ml</td></tr>`);
+ const total=arr.reduce((s,r)=>s+Number(r.alcoolMl||0),0);
+ html+=`</tbody></table></div><p><strong>Total de álcool puro no dia: ${fmt(total)} ml (${fmt(total*.789)} g).</strong></p>`;
+ $('dayDetails').innerHTML=html;
+}
+$('mesPainel').value=currentMonthKey();
+$('mesPainel').onchange=()=>{selectedCalendarDay='';renderDashboard()};
+$('mesAnterior').onclick=()=>{const d=new Date($('mesPainel').value+'-01T12:00:00');d.setMonth(d.getMonth()-1);$('mesPainel').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');selectedCalendarDay='';renderDashboard()};
+$('mesSeguinte').onclick=()=>{const d=new Date($('mesPainel').value+'-01T12:00:00');d.setMonth(d.getMonth()+1);$('mesPainel').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');selectedCalendarDay='';renderDashboard()};
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+function localDayKey(iso){const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function currentMonthKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+let selectedCalendarDay='';
+function monthRecords(key){return records.filter(r=>localDayKey(r.data).slice(0,7)===key)}
+function renderDashboard(){
+ const key=$('mesPainel').value||currentMonthKey(), arr=monthRecords(key);
+ const beverage=arr.reduce((s,r)=>s+Number(r.bebidaMl||0),0), alcohol=arr.reduce((s,r)=>s+Number(r.alcoolMl||0),0);
+ const days=new Set(arr.map(r=>localDayKey(r.data))).size;
+ const totals={};['Cerveja','Vinho','Whisky','Outros'].forEach(t=>totals[t]=arr.filter(r=>r.tipo===t).reduce((s,r)=>s+Number(r.bebidaMl||0),0));
+ const max=Math.max(1,...Object.values(totals));
+ let html=`<div class="card"><div class="stats">
+ <div class="stat"><span>Bebida consumida</span><strong>${fmt(beverage/1000,2)} L</strong></div>
+ <div class="stat"><span>Álcool puro</span><strong>${fmt(alcohol,1)} ml</strong></div>
+ <div class="stat"><span>Dias com registro</span><strong>${days}</strong></div>
+ <div class="stat"><span>Lançamentos</span><strong>${arr.length}</strong></div>
+ </div><h3>Volume de bebida por tipo</h3><div class="bar-list">`;
+ Object.entries(totals).forEach(([t,v])=>{html+=`<div class="bar-row"><span>${t}</span><div class="bar-track"><div class="bar-fill" style="width:${v/max*100}%"></div></div><strong>${fmt(v/1000,2)} L</strong></div>`});
+ html+='</div></div>';
+ const daily={};arr.forEach(r=>{const d=localDayKey(r.data);daily[d]=(daily[d]||0)+Number(r.alcoolMl||0)});
+ const dailyEntries=Object.entries(daily).sort((a,b)=>a[0].localeCompare(b[0]));
+ const maxDaily=Math.max(1,...dailyEntries.map(x=>x[1]));
+ html+='<div class="card"><h3>Álcool puro por dia</h3>';
+ if(!dailyEntries.length)html+='<div class="empty">Não há registros neste mês.</div>';
+ else{html+='<div class="bar-list">';dailyEntries.forEach(([d,v])=>{const day=Number(d.slice(-2));html+=`<div class="bar-row"><span>${String(day).padStart(2,'0')}/${d.slice(5,7)}</span><div class="bar-track"><div class="bar-fill" style="width:${v/maxDaily*100}%"></div></div><strong>${fmt(v,0)} ml</strong></div>`});html+='</div>'}
+ html+='</div>';$('dashboardOutput').innerHTML=html;
+ renderCalendar(key,daily);
+}
+function renderCalendar(key,daily){
+ const [year,month]=key.split('-').map(Number), first=new Date(year,month-1,1), daysInMonth=new Date(year,month,0).getDate(), offset=first.getDay();
+ let html='<div class="calendar">'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<div class="cal-head">${d}</div>`).join('');
+ for(let i=0;i<offset;i++)html+='<button class="cal-day" disabled></button>';
+ for(let day=1;day<=daysInMonth;day++){
+  const k=key+'-'+String(day).padStart(2,'0'),v=daily[k]||0,has=!!v,sel=selectedCalendarDay===k;
+  html+=`<button type="button" class="cal-day ${has?'has-data':''} ${sel?'selected':''}" data-day="${k}"><span class="daynum">${day}</span>${has?`<span class="dayval">${fmt(v,0)} ml</span>`:''}</button>`;
+ }
+ html+='</div>';$('calendarOutput').innerHTML=html;
+ $('calendarOutput').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedCalendarDay=b.dataset.day;renderDashboard();renderDayDetails(selectedCalendarDay)});
+ if(selectedCalendarDay&&selectedCalendarDay.slice(0,7)===key)renderDayDetails(selectedCalendarDay);else $('dayDetails').innerHTML='';
+}
+function renderDayDetails(day){
+ const arr=records.filter(r=>localDayKey(r.data)===day).sort((a,b)=>new Date(a.data)-new Date(b.data));
+ if(!arr.length){$('dayDetails').innerHTML=`<p class="hint">${day.split('-').reverse().join('/')} — nenhum consumo registrado.</p>`;return}
+ let html=`<h3>Registros de ${day.split('-').reverse().join('/')}</h3><div class="table-wrap"><table><thead><tr><th>Hora</th><th>Bebida</th><th>Apresentação</th><th>Quantidade</th><th>Volume total</th><th>Álcool puro</th></tr></thead><tbody>`;
+ arr.forEach(r=>html+=`<tr><td>${new Date(r.data).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.nome)}</td><td>${esc(r.apresentacao)}</td><td>${fmt(r.qtd)}</td><td>${fmt(r.bebidaMl)} ml</td><td>${fmt(r.alcoolMl)} ml</td></tr>`);
+ const total=arr.reduce((s,r)=>s+Number(r.alcoolMl||0),0);
+ html+=`</tbody></table></div><p><strong>Total de álcool puro no dia: ${fmt(total)} ml (${fmt(total*.789)} g).</strong></p>`;
+ $('dayDetails').innerHTML=html;
+}
+$('mesPainel').value=currentMonthKey();
+$('mesPainel').onchange=()=>{selectedCalendarDay='';renderDashboard()};
+$('mesAnterior').onclick=()=>{const d=new Date($('mesPainel').value+'-01T12:00:00');d.setMonth(d.getMonth()-1);$('mesPainel').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');selectedCalendarDay='';renderDashboard()};
+$('mesSeguinte').onclick=()=>{const d=new Date($('mesPainel').value+'-01T12:00:00');d.setMonth(d.getMonth()+1);$('mesPainel').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');selectedCalendarDay='';renderDashboard()};
+
+document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['registro','relatorio','dados'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='relatorio')report();if(b.dataset.tab==='painel')renderDashboard();if(b.dataset.tab==='dados')updateStorage()});
+renderRecent();updateStorage();report();renderDashboard();
+
+// PWA: registra o service worker para manter a aplicação disponível offline.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => {
+      console.warn('Não foi possível registrar o modo offline:', err);
+    });
+  });
+}
+
+</script>
+</body></html>
